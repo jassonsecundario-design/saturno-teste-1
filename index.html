@@ -367,8 +367,9 @@ const leafGL=(y,a,s)=>new THREE.SphereGeometry(1,4,2).scale(.05*s,.008,.022*s).t
 const stemLG=mergeG([new THREE.CylinderGeometry(.008,.011,.56,3).translate(0,.28,0),leafGL(.2,0,1),leafGL(.36,3,1)]);
 const stemTG=mergeG([new THREE.CylinderGeometry(.008,.011,.56,5).translate(0,.28,0),blade(0,1),blade(2.2,.9),blade(4.1,.8)]);
 const mk=(g,m,n)=>{const i=new THREE.InstancedMesh(g,m,n);i.frustumCulled=false;garden.add(i);QL.push([i,n]);return i};
-const NR=LOW?450:800,NT=LOW?150:450;
-const sR=mk(stemLG,stemM,NR),hR=mk(roseG,bend(new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x625e72,side:THREE.DoubleSide}),18,0,20,0,.8),NR);
+const NR=LOW?1100:1700,NT=LOW?150:500;
+const sR=mk(stemG,stemM,NR),hR=mk(roseG,bend(new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x625e72,side:THREE.DoubleSide}),18,0,20,0,.8),NR);
+for(let k=QL.length-1;k>=0;k--)if(QL[k][1]===NR&&(QL[k][0]===sR||QL[k][0]===hR))QL.splice(k,1);/* rosas brancas da Lucy ficam sempre completas */
 const sT=mk(stemTG,stemMT,NT),hT=mk(tulG,bend(new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x1e1028,side:THREE.DoubleSide}),18,0,-19),NT);
 const tcols=['#f2a7c3','#c77dba','#e8648f','#fff4f8','#b58bd6','#f7c6d9','#ffd45e','#ff7a6b','#ff9ad0'].map(c=>new THREE.Color(c));
 const F=[];
@@ -1031,14 +1032,16 @@ const v=$('cinv');v.innerHTML='';const f=document.createElement('iframe');f.refe
 try{if(master&&AC)master.gain.setTargetAtTime(on?.04:0,AC.currentTime,.6)}catch(e){}}
 function endCin(){if(salaOn){salaEnd();return}setFull(false);try{setAd(false);clearInterval(ytTm);$('cctl').classList.add('hide')}catch(e){}try{if(cinDim&&mode!=='garden'){cinDim=0;cinLight(0)}}catch(e){}if(!cinSess&&$('cinv').classList.contains('hide'))return;cinSess=false;cinLock=true;$('cinv').innerHTML='';$('cinv').classList.add('hide');$('cbar').classList.add('hide');$('cbar').classList.remove('open');$('cinp').classList.add('hide');if(mode==='garden'&&matchMedia('(pointer:coarse)').matches)$('joy').classList.remove('hide');try{if(master&&AC)master.gain.setTargetAtTime(on?.5:0,AC.currentTime,.6)}catch(e){}}
 const _cv=new THREE.Vector3();
-function cinLayout(){if(!cinSess)return;const v=$('cinv'),f=v.firstChild;if(cinFull){const W=innerWidth,H=innerHeight;v.style.visibility='visible';v.style.pointerEvents=cinAd?'auto':'none';v.style.left=v.style.top='0px';v.style.width=W+'px';v.style.height=H+'px';if(f){let w=W,h=w*9/16;if(f.tagName==='VIDEO'){h=H}else if(h>H){h=H;w=h*16/9}f.style.width=w+'px';f.style.height=h+'px'}return}cinG.updateMatrixWorld(true);cam.updateMatrixWorld();
+/* vídeo compartilhado: preenche a área; corta só se a diferença de proporção for pequena (evita faixas pretas) */
+function vFit(f,w,h){const vw=f.videoWidth,vh=f.videoHeight;let fit='contain';if(cinMode===2)fit='cover';else if(cinMode===0&&vw&&vh&&w&&h){const ra=vw/vh,rb=w/h,cut=1-Math.min(ra,rb)/Math.max(ra,rb);if(cut<.2)fit='cover'}if(f.style.objectFit!==fit)f.style.objectFit=fit}
+function cinLayout(){if(!cinSess)return;const v=$('cinv'),f=v.firstChild;if(cinFull){const W=innerWidth,H=innerHeight;v.style.visibility='visible';v.style.pointerEvents=cinAd?'auto':'none';v.style.left=v.style.top='0px';v.style.width=W+'px';v.style.height=H+'px';if(f){let w=W,h=w*9/16;if(f.tagName==='VIDEO'){w=W;h=H;vFit(f,W,H)}else if(h>H){h=H;w=h*16/9}f.style.width=w+'px';f.style.height=h+'px'}return}cinG.updateMatrixWorld(true);cam.updateMatrixWorld();
 let ok=cinInside(),L=1e9,R=-1e9,T=1e9,B=-1e9;
 if(ok)for(const c of [[-7.75*(window._cinScr?window._cinScr.scale.x:1),.2],[7.75*(window._cinScr?window._cinScr.scale.x:1),.2],[-7.75*(window._cinScr?window._cinScr.scale.x:1),6],[7.75*(window._cinScr?window._cinScr.scale.x:1),6]]){_cv.set(c[0],c[1],-6.5);cinG.localToWorld(_cv);const vz=_cv.clone().applyMatrix4(cam.matrixWorldInverse).z;if(vz>-.5){ok=false;break}_cv.project(cam);const x=(_cv.x+1)/2*innerWidth,y=(1-_cv.y)/2*innerHeight;L=Math.min(L,x);R=Math.max(R,x);T=Math.min(T,y);B=Math.max(B,y)}
 if(ok&&(R-L<60||R<0||L>innerWidth||B<0||T>innerHeight))ok=false;
 {const k=[L,T,R,B],o=cinLX;let mv=!o||o.length!==4;if(!mv)for(let q=0;q<4;q++)if(Math.abs(k[q]-o[q])>2.5)mv=true;cinLX=k;if(mv)cinMv=performance.now()}const stable=true;v.style.visibility=(ok&&stable)?'visible':'hidden';v.style.pointerEvents=(ok&&stable&&cinAd)?'auto':'none';if(!ok)return;
 const rw=R-L,rh=B-T;L=Math.max(0,L);R=Math.min(innerWidth,R);T=Math.max(0,T);B=Math.min(innerHeight,B);const vw=Math.max(0,R-L),vh=Math.max(0,B-T);let w,h;
 if(cinFill){w=vw;h=w*9/16;if(h<vh){h=vh;w=h*16/9}}else{h=vh;w=h*16/9;if(w>vw){w=vw;h=w*9/16}}
-v.style.left=L+'px';v.style.top=T+'px';v.style.width=vw+'px';v.style.height=vh+'px';if(f){f.style.width=w+'px';f.style.height=h+'px'}}
+v.style.left=L+'px';v.style.top=T+'px';v.style.width=vw+'px';v.style.height=vh+'px';if(f){if(f.tagName==='VIDEO'){w=vw;h=vh;vFit(f,vw,vh)}f.style.width=w+'px';f.style.height=h+'px'}}
 function setAd(v,auto){cinAd=v;cinAdAuto=!!auto;clearTimeout(cinAdT);if(v&&!auto)cinAdT=setTimeout(()=>setAd(false),45000);try{$('cad').textContent=v?'pronto':'controlar'}catch(e){}}
 const cinYT={cur:0,dur:0,st:-1,drag:false};let ytTm=0;
 const ytF=()=>$('cinv').firstChild;
